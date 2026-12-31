@@ -179,6 +179,7 @@ TBD values are not measured yet.
 | 4 | Screws M3 × 30 mm | For mounting the fins |
 | 4 | Nuts M3 | For mounting the fins |
 | 13 | Servo screws | Come with the STS3215 servos: 4 body to wrist horn, 4 servo to body, 4 gear to horn, 1 horn centre screw |
+| 1 | Printed force-sensing fin | Optional, experimental, replaces one soft fin: [see below](#force-sensing-fin-experimental) |
 | 1 | Camera mount | Optional, [`STL/SO-ARM101_camera_wrist_mount.stl`](STL/SO-ARM101_camera_wrist_mount.stl) (unmodified SO-101 part, 32 × 32 mm UVC module), PLA/PETG |
 | 2 | Screws M3 × 8 mm | Optional, For Camera Mount |
 | 2 | Nuts M3 | Optional, For Camera Mount |
@@ -232,6 +233,44 @@ the offset.
 | 6 | <img src="media/images/assembly-06.jpg" width="320" alt="Assembly step 6"> | Screw the gear onto the servo horn with 4 screws. |
 | 7 | <img src="media/images/assembly-07.jpg" width="320" alt="Assembly step 7"> | Attach the fins with the M3 × 30 screws and nuts. |
 | 8 | <img src="media/images/assembly-08.jpg" width="320" alt="Assembly step 8"> | Plug the cable into the rear servo socket farther from the small protrusion at the back of the body. Lead it past the other socket in a gentle curve, push it on its edge into the gap in the protrusion and run it up to the wrist. |
+
+### Force-sensing fin (experimental)
+
+[`STL/soft_fin-sensing.stl`](STL/soft_fin-sensing.stl) replaces **one** of the
+two fins and estimates how hard the gripper squeezes. When the fin bends, its
+front and back walls slide past each other. A magnet behind the front wall
+moves past a hall sensor in the back wall, and the sensor's voltage changes.
+The gripping face stays the same as on the stock fin.
+
+**Not printed or tested yet.** In simulation the signal is about 28 mV per
+newton, with a spread of 0.22 N (one sigma) between grasps on two objects, up to
+5.7 N. Magnet strength, sensor sensitivity and fin stiffness are *ESTIMATES*
+([`check_sensing_fin.py`](simulation/tools/check_sensing_fin.py)).
+
+<img src="media/images/sensing-fin.png" alt="Section through the force-sensing fin: magnet pocket behind the gripping face, hall sensor recess in the back wall with the wires leading to the holder" width="640">
+
+| Qty | Extra part | Notes |
+|:-:|---|---|
+| 1 | Disc magnet 6 × 3 mm | Neodymium, magnetised through the thickness |
+| 1 | 49E linear hall sensor, TO-92 | Must run on 3.3 V |
+| 1 | ESP32 board | Not the servo bus: a separate USB serial port |
+
+1. Print the fin like the stock fin, without supports.
+2. Slide the magnet into the pocket from the open (top) side until it stops,
+   flat side against the gripping face. Either pole may face out; it only flips
+   the sign. Hold it with a small drop of flexible glue.
+3. Trim the sensor's legs and solder thin wires to them. Insulate each joint.
+4. Lay the sensor in the recess with its marked face against the fin and the
+   legs towards the holder. Glue it, and lead the wires past the holder with
+   some slack.
+5. Wire + to 3V3, − to GND and the output to GPIO 34, then flash
+   [`tools/fin_force/fin_force.ino`](tools/fin_force/fin_force.ino).
+6. Send `z` with the gripper open to set zero. Then squeeze a kitchen scale at a
+   few forces and note the change in mV to get your own mV per newton.
+
+It reads one number, not where the object touches or whether it slips. Use only
+one sensing fin, because two magnets would disturb each other. Steel objects
+in the grip shift the reading.
 
 ---
 
