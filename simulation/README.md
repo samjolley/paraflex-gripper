@@ -26,6 +26,7 @@ the tools or the `.blend`, not the output. `assets/paraflex/soft_fin_root.stl`
 blender -b BLEND/paraflex-gripper.blend --python simulation/tools/export_meshes.py
 python simulation/tools/build_models.py      # needs: pip install mujoco numpy pillow
 python simulation/tools/check_models.py      # travel, symmetry, grasp, servo
+python simulation/tools/check_sensing_fin.py # force-sensing fin (also needs: trimesh manifold3d rtree scipy networkx)
 MUJOCO_GL=egl python simulation/tools/check_models.py --render /tmp/paraflex   # + images, incl. wrist camera
 MUJOCO_GL=egl python simulation/tools/make_video.py   # raspberry clip (needs ffmpeg)
 python -m mujoco.viewer --mjcf=simulation/scene_so101_paraflex.xml
